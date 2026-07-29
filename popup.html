@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实时汇率兑换</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>实时汇率兑换</h1>
+      <span id="status-dot" class="status-dot" title="数据状态"></span>
+    </header>
+
+    <div class="card">
+      <div class="input-group">
+        <label for="amount">金额</label>
+        <input type="number" id="amount" value="100" min="0" step="0.01" placeholder="输入金额">
+      </div>
+
+      <div class="currency-col">
+        <div class="input-group">
+          <label for="from-currency">持有货币</label>
+          <div class="custom-select" id="from-currency-wrapper">
+            <button class="custom-select-trigger" id="from-currency-trigger" type="button">
+              <span id="from-currency-display">--</span>
+              <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="custom-select-options hidden" id="from-currency-options"></div>
+          </div>
+          <select id="from-currency" class="hidden-native-select"></select>
+        </div>
+
+        <button id="swap-btn" class="swap-btn" type="button" title="交换货币">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6-6 6 6"/>
+            <path d="M18 15l-6 6-6-6"/>
+          </svg>
+        </button>
+
+        <div class="input-group">
+          <label for="to-currency">目标货币</label>
+          <div class="custom-select" id="to-currency-wrapper">
+            <button class="custom-select-trigger" id="to-currency-trigger" type="button">
+              <span id="to-currency-display">--</span>
+              <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="custom-select-options hidden" id="to-currency-options"></div>
+          </div>
+          <select id="to-currency" class="hidden-native-select"></select>
+        </div>
+      </div>
+
+      <div class="result-box">
+        <div class="result-main">
+          <span id="result-amount">--</span>
+          <span id="result-currency" class="result-currency"></span>
+        </div>
+        <div class="result-rate">
+          <span id="exchange-rate">1 USD = --</span>
+          <span id="inverse-rate">1 -- = -- USD</span>
+        </div>
+      </div>
+
+      <button id="convert-btn" class="convert-btn" type="button">刷新汇率</button>
+    </div>
+
+    <div class="info-bar">
+      <span id="last-updated">更新时间：--</span>
+      <span id="rate-source">数据来源：Exchangerate-API</span>
+    </div>
+
+    <div id="error-message" class="error-message hidden"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
