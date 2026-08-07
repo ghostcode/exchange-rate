@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "实时汇率兑换",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "实时汇率查询与兑换工具，支持全球主流货币。",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
-    "https://api.exchangerate-api.com/*"
+    "https://v6.exchangerate-api.com/*"
   ],
   "action": {
     "default_popup": "popup.html",

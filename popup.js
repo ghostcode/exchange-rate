@@ -1,4 +1,4 @@
-const API_BASE = 'https://api.exchangerate-api.com/v4/latest/';
+const API_BASE = 'https://v6.exchangerate-api.com/v6/a8f24924cf93c206475c6284/latest/';
 
 const currencyNames = {
   CNY: '人民币',
@@ -223,12 +223,16 @@ async function fetchRates(base = 'USD') {
     if (!response.ok) throw new Error(`网络错误：${response.status}`);
     const data = await response.json();
 
+    if (data.result !== 'success' || !data.conversion_rates) {
+      throw new Error(data['error-type'] || 'API 返回数据异常');
+    }
+
     ratesData = data;
-    currencies = Object.keys(data.rates).filter(code => currencyNames[code]);
+    currencies = Object.keys(data.conversion_rates).filter(code => currencyNames[code]);
 
     await chrome.storage.local.set({
       ratesData: data,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: data.time_last_update_utc || new Date().toISOString()
     });
 
     setStatus('online');
@@ -237,9 +241,9 @@ async function fetchRates(base = 'USD') {
     console.error('获取汇率失败：', error);
 
     const stored = await chrome.storage.local.get(['ratesData', 'lastUpdated']);
-    if (stored.ratesData) {
+    if (stored.ratesData && stored.ratesData.conversion_rates) {
       ratesData = stored.ratesData;
-      currencies = Object.keys(stored.ratesData.rates);
+      currencies = Object.keys(stored.ratesData.conversion_rates).filter(code => currencyNames[code]);
       showError('获取最新汇率失败，已显示缓存数据。请检查网络连接。');
       return stored.ratesData;
     }
@@ -250,9 +254,9 @@ async function fetchRates(base = 'USD') {
 }
 
 function getRate(from, to) {
-  if (!ratesData || !ratesData.rates) return null;
-  const baseRate = ratesData.rates[from];
-  const targetRate = ratesData.rates[to];
+  if (!ratesData || !ratesData.conversion_rates) return null;
+  const baseRate = ratesData.conversion_rates[from];
+  const targetRate = ratesData.conversion_rates[to];
   if (!baseRate || !targetRate) return null;
   // 汇率保留 4 位小数参与计算
   return parseFloat((targetRate / baseRate).toFixed(4));
@@ -288,9 +292,10 @@ async function initialize() {
   try {
     const stored = await chrome.storage.local.get(['ratesData', 'lastUpdated', 'fromCurrency', 'toCurrency', 'amount']);
 
-    if (stored.ratesData) {
+    // 兼容旧版本缓存：只有包含 conversion_rates 的 v6 结构才使用
+    if (stored.ratesData && stored.ratesData.conversion_rates) {
       ratesData = stored.ratesData;
-      currencies = Object.keys(stored.ratesData.rates).filter(code => currencyNames[code]);
+      currencies = Object.keys(stored.ratesData.conversion_rates).filter(code => currencyNames[code]);
       lastUpdatedEl.textContent = `更新时间：${new Date(stored.lastUpdated).toLocaleString('zh-CN')}`;
       setStatus('online');
     }
@@ -311,10 +316,14 @@ async function initialize() {
 
     // 刷新汇率以获取最新数据
     await fetchRates(fromSelect.value);
+    populateSelect(fromSelect, fromOptions, fromDisplay, fromSelect.value);
+    populateSelect(toSelect, toOptions, toDisplay, toSelect.value);
     convert();
-    lastUpdatedEl.textContent = `更新时间：${new Date(ratesData.date).toLocaleString('zh-CN')}`;
+    const updateTime = ratesData.time_last_update_utc || ratesData.date || stored.lastUpdated;
+    lastUpdatedEl.textContent = `更新时间：${new Date(updateTime).toLocaleString('zh-CN')}`;
   } catch (error) {
     console.error('初始化失败：', error);
+    showError('初始化失败：' + error.message);
   }
 }
 
@@ -361,7 +370,7 @@ convertBtn.addEventListener('click', async () => {
   try {
     await fetchRates(fromSelect.value);
     convert();
-    lastUpdatedEl.textContent = `更新时间：${new Date(ratesData.date).toLocaleString('zh-CN')}`;
+    lastUpdatedEl.textContent = `更新时间：${new Date(ratesData.time_last_update_utc || ratesData.date).toLocaleString('zh-CN')}`;
   } catch (error) {
     // 错误已在 fetchRates 中处理
   } finally {

@@ -4,7 +4,7 @@
 
 ## 功能特性
 
-- **实时汇率**：调用 Exchangerate-API 获取最新汇率数据
+- **实时汇率**：调用 Exchangerate-API v6 获取最新汇率数据
 - **离线可用**：网络失败时自动读取本地缓存，保证基本可用性
 - **自定义货币下拉框**：模拟原生 `<select>`，统一视觉风格，支持下拉列表滚动
 - **国旗标识**：每种货币对应国家/区域国旗图片，提升识别度
@@ -45,7 +45,7 @@ exchange-rate/
 
 ## 数据来源
 
-- 汇率数据：[Exchangerate-API](https://api.exchangerate-api.com/)
+- 汇率数据：[Exchangerate-API v6](https://v6.exchangerate-api.com/)
 - 国旗图片：[flagcdn.com](https://flagcdn.com/)（已本地化存储到 `flags/` 目录）
 
 ## 开发脚本
@@ -69,7 +69,7 @@ python download_flags.py
 ## 主要技术点
 
 - **Manifest V3**：使用 Chrome 扩展最新清单格式
-- **汇率计算**：以所选货币为基准，通过 `targetRate / baseRate` 换算
+- **汇率计算**：以 API 返回的 `conversion_rates` 为基础，通过 `targetRate / baseRate` 换算
 - **缓存机制**：使用 `chrome.storage.local` 缓存汇率数据和用户偏好
 - **精度处理**：汇率计算保留 4 位小数，展示金额保留 2 位小数
 
